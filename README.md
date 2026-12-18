@@ -52,20 +52,28 @@ diagonal.intersection(with: antidiagonal) // (2, 2)
 ```
 
 `intersection(with:)` returns `nil` for segments that do not intersect, and for parallel or collinear segments.
+Comparisons tolerate floating-point rounding errors, so segments whose end points almost coincide still intersect.
 
 ### Rounding corners
 
 `inCircleCenter(to:cornerRadius:)` returns the center of a circle of the given radius that touches
-two consecutive edges of a polygon. It is useful to build a path with rounded corners:
+two consecutive edges of a polygon, whatever the orientation of the polygon is. It is useful to build a path with rounded corners:
 
 ```swift
 let top = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
 let right = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 10))
 
-top.inCircleCenter(to: right, cornerRadius: 2) // ≈ (8, 2)
+top.inCircleCenter(to: right, cornerRadius: 2)  // (8, 2)
+top.inCircleCenter(to: right, cornerRadius: 11) // nil — the circle does not fit into the corner
 ```
 
-Orientation-dependent results assume a coordinate system with the y-axis pointing down (UIKit).
+A radius of `0` returns the corner itself; a negative radius or a radius too large for the segments returns `nil`.
+
+### Angles
+
+Angles are in radians. `angle(to:)` returns the signed rotation from one direction to another
+in the `-π < angle ≤ π` range; a positive angle is a clockwise rotation in UIKit coordinates
+(the y-axis pointing down).
 
 ## API overview
 
@@ -74,7 +82,7 @@ Orientation-dependent results assume a coordinate system with the y-axis pointin
 | `LineSegment(start:end:)` | A segment between two points; `Equatable`, `Sendable`. |
 | `start`, `end` | The end points of the segment. |
 | `length`, `midpoint`, `vector` | Basic measurements. |
-| `angle(to:)` | The signed angle between the directions of two segments, in radians. |
+| `angle(to:)` | The signed angle between the directions of two segments, in radians (`-π < angle ≤ π`). |
 | `split(by:)` | The point at the given ratio between the start and end points. |
 | `extended(by:)` | The segment with the end point moved along its direction. |
 | `intersection(with:)` | The intersection point of two segments. |

@@ -1,4 +1,5 @@
 import CoreGraphics
+import ZenCoreGraphics
 
 public extension LineSegment {
 	
@@ -6,6 +7,8 @@ public extension LineSegment {
 	///
 	/// The end points belong to the segments, so segments that only touch each other
 	/// (for example, two consecutive edges of a polygon) intersect at the common point.
+	/// The comparisons tolerate floating-point rounding errors: end points that almost coincide
+	/// are considered touching, and the returned point always lies on the receiver.
 	/// Parallel and collinear segments have no single intersection point,
 	/// so the method returns `nil` for them, even if they overlap.
 	///
@@ -21,40 +24,42 @@ public extension LineSegment {
 	///
 	/// - Parameter line: The segment to intersect the receiver with.
 	/// - Returns: The intersection point, or `nil` if the segments do not intersect,
-	///   are parallel or collinear.
+	///   are parallel, collinear or have zero length.
 	func intersection(
 		with line: LineSegment
 	) -> CGPoint? {
-		let lhsDenominator: CGFloat = (line.end.y - line.start.y) * (end.x - start.x)
-		let rhsDenominator: CGFloat = (line.end.x - line.start.x) * (end.y - start.y)
-		var denominator: CGFloat = lhsDenominator - rhsDenominator
+		let direction: CGVector = vector
+		let lineDirection: CGVector = line.vector
+		let offset: CGVector = CGVector(
+			from: start,
+			to: line.start
+		)
+		// The cross product of the directions: |direction| * |lineDirection| * sin(angle between them).
+		let denominator: CGFloat = direction.dx * lineDirection.dy - direction.dy * lineDirection.dx
+		let parallelThreshold: CGFloat = Self.tolerance * direction.length * lineDirection.length
 		
-		let lhsUa: CGFloat = (line.end.x - line.start.x) * (start.y - line.start.y)
-		let rhsUa: CGFloat = (line.end.y - line.start.y) * (start.x - line.start.x)
-		var ua: CGFloat = lhsUa - rhsUa
-		
-		let lhsUb: CGFloat = (end.x - start.x) * (start.y - line.start.y)
-		let rhsUb: CGFloat = (end.y - start.y) * (start.x - line.start.x)
-		var ub: CGFloat = lhsUb - rhsUb
-		
-		if (denominator < 0) {
-			ua = -ua
-			ub = -ub
-			denominator = -denominator
+		guard abs(denominator) > parallelThreshold else {
+			return nil
 		}
+		// The positions of the intersection point on the segments: 0 is the start point, 1 is the end point.
+		let ratio: CGFloat = (offset.dx * lineDirection.dy - offset.dy * lineDirection.dx) / denominator
+		let lineRatio: CGFloat = (offset.dx * direction.dy - offset.dy * direction.dx) / denominator
+		let range: ClosedRange<CGFloat> = -Self.tolerance...(1 + Self.tolerance)
+		
 		guard
-			ua >= 0,
-			ua <= denominator,
-			ub >= 0,
-			ub <= denominator,
-			denominator != 0
+			range.contains(ratio),
+			range.contains(lineRatio)
 		else {
 			return nil
 		}
-		return CGPoint(
-			x: start.x + ua / denominator * (end.x - start.x),
-			y: start.y + ua / denominator * (end.y - start.y)
-		)
+		switch ratio {
+		case ...0:
+			return start
+		case 1...:
+			return end
+		default:
+			return split(by: ratio)
+		}
 	}
 	
 }

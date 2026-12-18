@@ -26,10 +26,10 @@ public extension LineSegment {
 	
 	/// Returns the signed angle between the directions of the receiver and the given segment, in radians.
 	///
-	/// The result is the difference between the direction angles of the segments
-	/// (each in the `-π...π` range), so it is not normalized and lies between `-2π` and `2π`.
-	/// A positive value means a counterclockwise rotation in a coordinate system with
-	/// the y-axis pointing up, which is a clockwise rotation in UIKit coordinates.
+	/// The angle is greater than `-π` and less than or equal to `π`: segments pointing in opposite
+	/// directions give `π`. A positive value means a counterclockwise rotation in a coordinate system
+	/// with the y-axis pointing up, which is a clockwise rotation in UIKit coordinates.
+	/// A zero-length segment has no direction, so the angle is `0` if one of the segments has zero length.
 	///
 	/// ```swift
 	/// let horizontal = LineSegment(start: .zero, end: CGPoint(x: 1, y: 0))
@@ -44,7 +44,17 @@ public extension LineSegment {
 	func angle(to line: LineSegment) -> CGFloat {
 		let a: CGVector = vector
 		let b: CGVector = line.vector
-		return atan2(b.dy, b.dx) - atan2(a.dy, a.dx)
+		
+		guard
+			a.lengthSquared > 0,
+			b.lengthSquared > 0
+		else {
+			return 0
+		}
+		let cross: CGFloat = a.dx * b.dy - a.dy * b.dx
+		let angle: CGFloat = atan2(cross, a.dotProduct(b))
+		// For opposite directions atan2 returns -π if the cross product is a negative zero.
+		return angle == -.pi ? .pi : angle
 	}
 	
 	/// Returns the point that divides the segment in the given ratio.

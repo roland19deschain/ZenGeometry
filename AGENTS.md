@@ -25,6 +25,7 @@ Sources/
   LineSegment/
     LineSegment.swift                  the public LineSegment struct
     LineSegment+<Feature>.swift        public API: computations, extension, intersection, in-circle center
+    LineSegment+Tolerance.swift        internal tolerance of floating-point comparisons
 Tests/ZenGeometryTests.swift  XCTest target
 ```
 
@@ -66,11 +67,13 @@ After code changes, build and run the tests to verify them; the build must stay 
 - Prefer implicit returns for single-expression bodies.
 
 ### Geometry
-- Angles are in radians.
-- Orientation (`clockwise` / `counterClockwise`) is defined for a coordinate system with the y-axis
+- Angles are in radians; signed angles are normalized to the `-π < angle ≤ π` range.
+- Orientation (clockwise / counterclockwise) is defined for a coordinate system with the y-axis
   pointing down (UIKit). Document the coordinate system whenever a result depends on it.
-- Degenerate input (zero-length segments, parallel segments, zero radius) must not produce `NaN`:
-  return `nil` or a well-defined value and document it.
+- Degenerate input (zero-length segments, parallel segments, zero or negative radius, `NaN`, infinity)
+  must not produce `NaN`: return `nil` or a well-defined value and document it.
+- Do not compare computed floating-point values exactly: use the relative `LineSegment.tolerance`
+  (`Sources/LineSegment/LineSegment+Tolerance.swift`) so that rounding errors do not change the result.
 
 ### Public API
 - The library is consumed by other projects: **do not rename, remove or change signatures/behaviour
