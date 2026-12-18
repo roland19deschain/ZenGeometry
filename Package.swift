@@ -1,14 +1,14 @@
-// swift-tools-version: 5.10
+// swift-tools-version: 6.4
 
 import PackageDescription
 
 let package = Package(
 	name: "ZenGeometry",
 	platforms: [
-		.iOS(.v14),
-		.tvOS(.v14),
-		.macOS(.v10_15),
-		.watchOS(.v6)
+		.iOS(.v26),
+		.tvOS(.v26),
+		.macOS(.v26),
+		.watchOS(.v26)
 	],
 	products: [
 		.library(
@@ -18,13 +18,13 @@ let package = Package(
 		)
 	],
 	dependencies: [
-		.package(url: "https://github.com/roland19deschain/ZenSwift.git", from: "2.1.0")
+		.package(url: "https://github.com/roland19deschain/ZenCoreGraphics.git", from: "3.0.0")
 	],
 	targets: [
 		.target(
 			name: "ZenGeometry",
 			dependencies: [
-				.product(name: "ZenSwift", package: "zenswift")
+				.product(name: "ZenCoreGraphics", package: "zencoregraphics")
 			],
 			path: "Sources/"
 		),
@@ -33,5 +33,6 @@ let package = Package(
 			dependencies: ["ZenGeometry"],
 			path: "Tests/"
 		)
-	]
+	],
+	swiftLanguageModes: [.v6]
 )

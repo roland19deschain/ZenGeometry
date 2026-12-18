@@ -2,6 +2,26 @@ import CoreGraphics
 
 public extension LineSegment {
 	
+	/// Returns the point where the receiver and the given segment intersect.
+	///
+	/// The end points belong to the segments, so segments that only touch each other
+	/// (for example, two consecutive edges of a polygon) intersect at the common point.
+	/// Parallel and collinear segments have no single intersection point,
+	/// so the method returns `nil` for them, even if they overlap.
+	///
+	/// ```swift
+	/// let diagonal = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 4))
+	/// let antidiagonal = LineSegment(start: CGPoint(x: 0, y: 4), end: CGPoint(x: 4, y: 0))
+	/// diagonal.intersection(with: antidiagonal) // (2, 2)
+	///
+	/// let bottom = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 0))
+	/// let top = LineSegment(start: CGPoint(x: 0, y: 1), end: CGPoint(x: 4, y: 1))
+	/// bottom.intersection(with: top) // nil
+	/// ```
+	///
+	/// - Parameter line: The segment to intersect the receiver with.
+	/// - Returns: The intersection point, or `nil` if the segments do not intersect,
+	///   are parallel or collinear.
 	func intersection(
 		with line: LineSegment
 	) -> CGPoint? {
