@@ -18,11 +18,11 @@ public extension LineSegment {
 	func extended(
 		by distance: CGFloat
 	) -> LineSegment {
-		let length: CGFloat = self.length
+		let length = self.length
 		guard length > 0 else {
 			return self
 		}
-		let newEnd: CGPoint = CGPoint(
+		let newEnd = CGPoint(
 			x: end.x + (end.x - start.x) / length * distance,
 			y: end.y + (end.y - start.y) / length * distance
 		)

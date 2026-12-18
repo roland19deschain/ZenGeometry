@@ -58,8 +58,14 @@ After code changes, build and run the tests to verify them; the build must stay 
 - Blank lines keep the Xcode indentation: inside `{ ... }` a blank line consists of as many tabs as there are
   enclosing braces (one inside a type or an extension, two inside its method). Blank lines at the top level stay empty.
   Never strip this whitespace.
-- Annotate the type of local constants and variables explicitly (`let current: CGPoint = self[index]`,
-  `var sum: CGFloat = 0`) to keep type checking fast, especially for subscripts and arithmetic expressions.
+- Annotate the type of a local constant or variable when the compiler has to infer it from a non-trivial
+  expression: arithmetic, `??`, ternary operators, collection literals, chains of closures, overloaded
+  functions like `atan2` or `abs` (`let cross: CGFloat = a.dx * b.dy - a.dy * b.dx`). Do not annotate when
+  the type is obvious: initializer calls, properties and methods with a known result type, casts and optional
+  bindings of them (`let direction = vector`, `guard let corner = intersection(with: line)`).
+- Avoid `static` stored properties and helper methods: keep constants and logic in instance properties and methods,
+  or in a separate helper type whose instance does the work. Static convenience constructors such as
+  `static var empty: Self` are fine.
 - Public extensions are declared as `public extension Type { ... }` with a blank line
   after the opening brace and before the closing brace.
 - Long calls are split one argument per line (see existing files).
@@ -72,7 +78,7 @@ After code changes, build and run the tests to verify them; the build must stay 
   pointing down (UIKit). Document the coordinate system whenever a result depends on it.
 - Degenerate input (zero-length segments, parallel segments, zero or negative radius, `NaN`, infinity)
   must not produce `NaN`: return `nil` or a well-defined value and document it.
-- Do not compare computed floating-point values exactly: use the relative `LineSegment.tolerance`
+- Do not compare computed floating-point values exactly: use the relative `tolerance` of `LineSegment`
   (`Sources/LineSegment/LineSegment+Tolerance.swift`) so that rounding errors do not change the result.
 
 ### Public API

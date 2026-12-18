@@ -7,7 +7,7 @@ final class ZenGeometryTests: XCTestCase {
 	// MARK: - LineSegment
 	
 	func testLineSegmentStoresPoints() {
-		let segment: LineSegment = LineSegment(
+		let segment = LineSegment(
 			start: CGPoint(x: 1, y: 2),
 			end: CGPoint(x: 3, y: 4)
 		)
@@ -18,7 +18,7 @@ final class ZenGeometryTests: XCTestCase {
 	}
 	
 	func testMidpointAndLength() {
-		let segment: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 3, y: 4))
+		let segment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 3, y: 4))
 		XCTAssertEqual(segment.length, 5)
 		XCTAssertEqual(segment.midpoint, CGPoint(x: 1.5, y: 2))
 		XCTAssertEqual(
@@ -35,36 +35,36 @@ final class ZenGeometryTests: XCTestCase {
 	}
 	
 	func testAngle() {
-		let horizontal: LineSegment = LineSegment(start: .zero, end: CGPoint(x: 1, y: 0))
-		let vertical: LineSegment = LineSegment(start: .zero, end: CGPoint(x: 0, y: 1))
+		let horizontal = LineSegment(start: .zero, end: CGPoint(x: 1, y: 0))
+		let vertical = LineSegment(start: .zero, end: CGPoint(x: 0, y: 1))
 		XCTAssertEqual(horizontal.angle(to: vertical), .pi / 2, accuracy: 1e-12)
 		XCTAssertEqual(vertical.angle(to: horizontal), -.pi / 2, accuracy: 1e-12)
 	}
 	
 	func testAngleIsNormalized() {
 		// The direction angles are 3π/4 and -3π/4: the shortest rotation is π/2, not -3π/2.
-		let first: LineSegment = LineSegment(start: .zero, end: CGPoint(x: -1, y: 1))
-		let second: LineSegment = LineSegment(start: .zero, end: CGPoint(x: -1, y: -1))
+		let first = LineSegment(start: .zero, end: CGPoint(x: -1, y: 1))
+		let second = LineSegment(start: .zero, end: CGPoint(x: -1, y: -1))
 		XCTAssertEqual(first.angle(to: second), .pi / 2, accuracy: 1e-12)
 		XCTAssertEqual(second.angle(to: first), -.pi / 2, accuracy: 1e-12)
 	}
 	
 	func testAngleOfOppositeDirectionsIsPi() {
-		let right: LineSegment = LineSegment(start: .zero, end: CGPoint(x: 1, y: 0))
-		let left: LineSegment = LineSegment(start: .zero, end: CGPoint(x: -1, y: 0))
+		let right = LineSegment(start: .zero, end: CGPoint(x: 1, y: 0))
+		let left = LineSegment(start: .zero, end: CGPoint(x: -1, y: 0))
 		XCTAssertEqual(right.angle(to: left), .pi)
 		XCTAssertEqual(left.angle(to: right), .pi)
 	}
 	
 	func testAngleOfZeroLengthSegmentIsZero() {
-		let point: LineSegment = LineSegment(start: CGPoint(x: 1, y: 1), end: CGPoint(x: 1, y: 1))
-		let segment: LineSegment = LineSegment(start: .zero, end: CGPoint(x: -1, y: -1))
+		let point = LineSegment(start: CGPoint(x: 1, y: 1), end: CGPoint(x: 1, y: 1))
+		let segment = LineSegment(start: .zero, end: CGPoint(x: -1, y: -1))
 		XCTAssertEqual(point.angle(to: segment), 0)
 		XCTAssertEqual(segment.angle(to: point), 0)
 	}
 	
 	func testSplit() {
-		let segment: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
+		let segment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
 		XCTAssertEqual(segment.split(by: 0.25), CGPoint(x: 2.5, y: 0))
 		XCTAssertEqual(segment.split(by: 0), segment.start)
 		XCTAssertEqual(segment.split(by: 1), segment.end)
@@ -72,7 +72,7 @@ final class ZenGeometryTests: XCTestCase {
 	}
 	
 	func testExtended() {
-		let segment: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 3, y: 4))
+		let segment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 3, y: 4))
 		XCTAssertEqual(
 			segment.extended(by: 5),
 			LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 6, y: 8))
@@ -84,41 +84,41 @@ final class ZenGeometryTests: XCTestCase {
 	}
 	
 	func testExtendedZeroLengthSegmentIsUnchanged() {
-		let point: LineSegment = LineSegment(start: CGPoint(x: 1, y: 1), end: CGPoint(x: 1, y: 1))
+		let point = LineSegment(start: CGPoint(x: 1, y: 1), end: CGPoint(x: 1, y: 1))
 		XCTAssertEqual(point.extended(by: 10), point)
 	}
 	
 	// MARK: - Intersection
 	
 	func testIntersection() {
-		let diagonal: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 4))
-		let antidiagonal: LineSegment = LineSegment(start: CGPoint(x: 0, y: 4), end: CGPoint(x: 4, y: 0))
+		let diagonal = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 4))
+		let antidiagonal = LineSegment(start: CGPoint(x: 0, y: 4), end: CGPoint(x: 4, y: 0))
 		XCTAssertEqual(diagonal.intersection(with: antidiagonal), CGPoint(x: 2, y: 2))
 		XCTAssertEqual(antidiagonal.intersection(with: diagonal), CGPoint(x: 2, y: 2))
 	}
 	
 	func testIntersectionOfConsecutiveEdges() {
-		let top: LineSegment = LineSegment(start: CGPoint(x: 0.1, y: 0.3), end: CGPoint(x: 10.7, y: 0.2))
-		let right: LineSegment = LineSegment(start: CGPoint(x: 10.7, y: 0.2), end: CGPoint(x: 10.3, y: 9.9))
+		let top = LineSegment(start: CGPoint(x: 0.1, y: 0.3), end: CGPoint(x: 10.7, y: 0.2))
+		let right = LineSegment(start: CGPoint(x: 10.7, y: 0.2), end: CGPoint(x: 10.3, y: 9.9))
 		XCTAssertEqual(top.intersection(with: right), top.end)
 		XCTAssertEqual(right.intersection(with: top), right.start)
 	}
 	
 	func testIntersectionOfAlmostTouchingSegments() {
 		// The start point of the second segment differs from the end point of the first one by a rounding error.
-		let top: LineSegment = LineSegment(start: CGPoint(x: 0.1, y: 0.3), end: CGPoint(x: 10.7, y: 0.2))
-		let right: LineSegment = LineSegment(start: CGPoint(x: 10.7 + 1e-12, y: 0.2), end: CGPoint(x: 10.3, y: 9.9))
+		let top = LineSegment(start: CGPoint(x: 0.1, y: 0.3), end: CGPoint(x: 10.7, y: 0.2))
+		let right = LineSegment(start: CGPoint(x: 10.7 + 1e-12, y: 0.2), end: CGPoint(x: 10.3, y: 9.9))
 		XCTAssertEqual(top.intersection(with: right), top.end)
 	}
 	
 	func testIntersectionOfAlmostCollinearSegmentsIsNil() {
-		let bottom: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
-		let other: LineSegment = LineSegment(start: CGPoint(x: 5, y: 1e-12), end: CGPoint(x: 15, y: -1e-12))
+		let bottom = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
+		let other = LineSegment(start: CGPoint(x: 5, y: 1e-12), end: CGPoint(x: 15, y: -1e-12))
 		XCTAssertNil(bottom.intersection(with: other))
 	}
 	
 	func testNoIntersection() {
-		let bottom: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 0))
+		let bottom = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 0))
 		// Parallel.
 		XCTAssertNil(bottom.intersection(with: LineSegment(start: CGPoint(x: 0, y: 1), end: CGPoint(x: 4, y: 1))))
 		// Collinear and overlapping.
@@ -168,8 +168,8 @@ final class ZenGeometryTests: XCTestCase {
 	func testInCircleCenterOfObtuseCorner() {
 		// A 120° corner: the center lies on the bisector at the distance of r / sin(60°) from the corner.
 		let radius: CGFloat = 1
-		let first: LineSegment = LineSegment(start: CGPoint(x: -10, y: 0), end: .zero)
-		let second: LineSegment = LineSegment(start: .zero, end: CGPoint(x: 5, y: 5 * sqrt(3)))
+		let first = LineSegment(start: CGPoint(x: -10, y: 0), end: .zero)
+		let second = LineSegment(start: .zero, end: CGPoint(x: 5, y: 5 * sqrt(3)))
 		let distance: CGFloat = radius / sin(.pi / 3)
 		assertCenter(
 			first,
@@ -190,34 +190,34 @@ final class ZenGeometryTests: XCTestCase {
 	}
 	
 	func testInCircleCenterOfZeroRadiusIsCorner() {
-		let first: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
-		let second: LineSegment = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 10))
+		let first = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
+		let second = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 10))
 		XCTAssertEqual(first.inCircleCenter(to: second, cornerRadius: 0), CGPoint(x: 10, y: 0))
 	}
 	
 	func testInCircleCenterOfParallelSegmentsIsNil() {
-		let first: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
-		let second: LineSegment = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 20, y: 0))
+		let first = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
+		let second = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 20, y: 0))
 		XCTAssertNil(first.inCircleCenter(to: second, cornerRadius: 2))
 	}
 	
 	func testInCircleCenterDocumentationExample() {
-		let top: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
-		let right: LineSegment = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 10))
+		let top = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
+		let right = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 10))
 		XCTAssertEqual(top.inCircleCenter(to: right, cornerRadius: 2), CGPoint(x: 8, y: 2))
 		XCTAssertNil(top.inCircleCenter(to: right, cornerRadius: 11))
 	}
 	
 	func testInCircleCenterOfNegativeRadiusIsNil() {
-		let top: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
-		let right: LineSegment = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 10))
+		let top = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
+		let right = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 10))
 		XCTAssertNil(top.inCircleCenter(to: right, cornerRadius: -2))
 		XCTAssertNil(top.inCircleCenter(to: right, cornerRadius: .nan))
 	}
 	
 	func testInCircleCenterOfTooLargeRadiusIsNil() {
-		let top: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
-		let shortRight: LineSegment = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 3))
+		let top = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 10, y: 0))
+		let shortRight = LineSegment(start: CGPoint(x: 10, y: 0), end: CGPoint(x: 10, y: 3))
 		// The circle touches the sides at the distance of the radius from a right corner.
 		assertCenter(top, shortRight, radius: 3, equals: CGPoint(x: 7, y: 3))
 		XCTAssertNil(top.inCircleCenter(to: shortRight, cornerRadius: 3.1))
@@ -227,8 +227,8 @@ final class ZenGeometryTests: XCTestCase {
 	func testInCircleCenterOfCrossingSegments() {
 		// The corner at (2, 2) is formed by the part of the diagonal towards (0, 0)
 		// and the part of the antidiagonal towards (4, 0).
-		let diagonal: LineSegment = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 4))
-		let antidiagonal: LineSegment = LineSegment(start: CGPoint(x: 0, y: 4), end: CGPoint(x: 4, y: 0))
+		let diagonal = LineSegment(start: CGPoint(x: 0, y: 0), end: CGPoint(x: 4, y: 4))
+		let antidiagonal = LineSegment(start: CGPoint(x: 0, y: 4), end: CGPoint(x: 4, y: 0))
 		assertCenter(diagonal, antidiagonal, radius: 1, equals: CGPoint(x: 2, y: 2 - sqrt(2)))
 	}
 	
@@ -242,7 +242,7 @@ final class ZenGeometryTests: XCTestCase {
 		file: StaticString = #filePath,
 		line: UInt = #line
 	) {
-		guard let center: CGPoint = first.inCircleCenter(
+		guard let center = first.inCircleCenter(
 			to: second,
 			cornerRadius: radius
 		) else {

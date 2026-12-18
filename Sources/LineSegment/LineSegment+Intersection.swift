@@ -28,15 +28,15 @@ public extension LineSegment {
 	func intersection(
 		with line: LineSegment
 	) -> CGPoint? {
-		let direction: CGVector = vector
-		let lineDirection: CGVector = line.vector
-		let offset: CGVector = CGVector(
+		let direction = vector
+		let lineDirection = line.vector
+		let offset = CGVector(
 			from: start,
 			to: line.start
 		)
 		// The cross product of the directions: |direction| * |lineDirection| * sin(angle between them).
 		let denominator: CGFloat = direction.dx * lineDirection.dy - direction.dy * lineDirection.dx
-		let parallelThreshold: CGFloat = Self.tolerance * direction.length * lineDirection.length
+		let parallelThreshold: CGFloat = tolerance * direction.length * lineDirection.length
 		
 		guard abs(denominator) > parallelThreshold else {
 			return nil
@@ -44,7 +44,7 @@ public extension LineSegment {
 		// The positions of the intersection point on the segments: 0 is the start point, 1 is the end point.
 		let ratio: CGFloat = (offset.dx * lineDirection.dy - offset.dy * lineDirection.dx) / denominator
 		let lineRatio: CGFloat = (offset.dx * direction.dy - offset.dy * direction.dx) / denominator
-		let range: ClosedRange<CGFloat> = -Self.tolerance...(1 + Self.tolerance)
+		let range: ClosedRange<CGFloat> = -tolerance...(1 + tolerance)
 		
 		guard
 			range.contains(ratio),

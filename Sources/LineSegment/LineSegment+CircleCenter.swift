@@ -35,7 +35,7 @@ public extension LineSegment {
 	) -> CGPoint? {
 		guard
 			cornerRadius >= 0,
-			let corner: CGPoint = intersection(with: line)
+			let corner = intersection(with: line)
 		else {
 			return nil
 		}
@@ -43,19 +43,19 @@ public extension LineSegment {
 			return corner
 		}
 		// The unit vectors from the corner along its sides.
-		let side: CGVector = vector.reverse.normalized
-		let lineSide: CGVector = line.vector.normalized
+		let side = vector.reverse.normalized
+		let lineSide = line.vector.normalized
 		// The sine and the cosine of the corner angle. The segments are not parallel, so the sine is not zero.
 		let sine: CGFloat = abs(side.dx * lineSide.dy - side.dy * lineSide.dx)
-		let cosine: CGFloat = side.dotProduct(lineSide)
+		let cosine = side.dotProduct(lineSide)
 		// The distance from the corner to the points where the circle touches the sides: r / tan(angle / 2).
 		let tangentDistance: CGFloat = cornerRadius * (1 + cosine) / sine
-		let sideLength: CGFloat = corner.distance(to: start)
-		let lineSideLength: CGFloat = corner.distance(to: line.end)
+		let sideLength = corner.distance(to: start)
+		let lineSideLength = corner.distance(to: line.end)
 		
 		guard
-			tangentDistance <= sideLength * (1 + Self.tolerance),
-			tangentDistance <= lineSideLength * (1 + Self.tolerance)
+			tangentDistance <= sideLength * (1 + tolerance),
+			tangentDistance <= lineSideLength * (1 + tolerance)
 		else {
 			return nil
 		}

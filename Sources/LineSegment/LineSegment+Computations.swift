@@ -42,8 +42,8 @@ public extension LineSegment {
 	/// - Returns: The angle by which the direction of the receiver must be rotated
 	///   to match the direction of `line`.
 	func angle(to line: LineSegment) -> CGFloat {
-		let a: CGVector = vector
-		let b: CGVector = line.vector
+		let a = vector
+		let b = line.vector
 		
 		guard
 			a.lengthSquared > 0,
